@@ -97,11 +97,19 @@ div[data-testid="stMarkdownContainer"] p, div[data-testid="stMarkdownContainer"]
 """, unsafe_allow_html=True)
 
 
-# Initialize Session State
+# Initialize Session State & secrets from env or streamlit secrets
+groq_key = os.getenv("GROQ_API_KEY", "")
+if not groq_key and hasattr(st, "secrets") and "GROQ_API_KEY" in st.secrets:
+    groq_key = st.secrets["GROQ_API_KEY"]
+
+openrouter_key = os.getenv("OPENROUTER_API_KEY", "")
+if not openrouter_key and hasattr(st, "secrets") and "OPENROUTER_API_KEY" in st.secrets:
+    openrouter_key = st.secrets["OPENROUTER_API_KEY"]
+
 if "groq_key" not in st.session_state:
-    st.session_state["groq_key"] = os.getenv("GROQ_API_KEY", "")
+    st.session_state["groq_key"] = groq_key
 if "openrouter_key" not in st.session_state:
-    st.session_state["openrouter_key"] = os.getenv("OPENROUTER_API_KEY", "")
+    st.session_state["openrouter_key"] = openrouter_key
 if "last_result" not in st.session_state:
     st.session_state["last_result"] = None
 
@@ -115,17 +123,6 @@ with st.sidebar:
     st.caption("Module IT41043 — Intelligent Systems")
     st.markdown("---")
 
-    st.subheader("🔑 API Secrets Configuration")
-    groq_input = st.text_input("Groq API Key", value=st.session_state["groq_key"], type="password", help="For fast model routing (llama-3.1-8b-instant)")
-    openrouter_input = st.text_input("OpenRouter API Key", value=st.session_state["openrouter_key"], type="password", help="For deep reasoning synthesis (llama-3.3-70b / claude)")
-    
-    if groq_input != st.session_state["groq_key"] or openrouter_input != st.session_state["openrouter_key"]:
-        st.session_state["groq_key"] = groq_input
-        st.session_state["openrouter_key"] = openrouter_input
-        llm_client.set_keys(groq_input, openrouter_input)
-        st.success("API keys updated!")
-
-    st.markdown("---")
     st.subheader("⚙️ RAG Vector Index")
     if st.button("🔄 Rebuild FAISS Vector Index"):
         with st.spinner("Re-indexing 25+ domain corpus files..."):
