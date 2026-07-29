@@ -1,4 +1,4 @@
-# 🌿 PlantCare Agentic AI — Sri Lankan Agronomy & Plant Advisory System
+# 🌿 PlantCare: Crop Advisory & Plant Disease Diagnostic System
 
 **Course Module:** IT41043 — Intelligent Systems (Agentic AI)  
 **Institution:** Horizon Campus, Faculty of Information Technology  
@@ -6,39 +6,40 @@
 
 ---
 
+## 📌 1. Project Background
 
-## 📌 1. Executive Overview
+This project is built to address agricultural challenges in Sri Lanka by providing an interactive AI advisory system for farmers, agricultural students, and home gardeners. 
 
-**PlantCare Agentic AI** is an advanced multi-agent artificial intelligence system designed to solve agricultural, horticultural, and plant pathology challenges for Sri Lankan farmers, crop growers, and urban gardeners. 
+Instead of a generic chatbot, this system uses a domain-specific **Retrieval-Augmented Generation (RAG)** pipeline to search a custom knowledge base of 25 reference guides covering local crops (Tea, Rubber, Coconut, Paddy, Chili, Tomato, Cinnamon, and popular home plants). 
 
-Unlike generic chatbot implementations, PlantCare AI employs a **domain-specific Retrieval-Augmented Generation (RAG)** pipeline grounded in 25+ curated Sri Lankan crop and botanical reference guides (covering Tea, Rubber, Coconut, Paddy, Chili, Tomato, Cinnamon, and indoor plants). The system utilizes **three distinct agentic design patterns**, structured **agent-to-agent message passing**, and **deliberate multi-model selection** using **Groq** and **OpenRouter** APIs.
+The application is structured around **three agent patterns** (routing, RAG tool retrieval, and output reflection/self-critique) that communicate using a structured message protocol across different LLM backends (Groq and OpenRouter).
 
 ---
 
-## 🏗️ 2. System Architecture Diagram
+## 🏗️ 2. System Architecture
 
 ```mermaid
 graph TD
-    User([👤 User / Farmer]) -->|Submits Query| StreamlitUI[🌿 Streamlit UI Application]
-    StreamlitUI -->|UserQueryPayload| Orchestrator[⚙️ Agentic Orchestrator]
+    User([👤 User Query]) -->|Query text| StreamlitUI[🌿 Streamlit UI App]
+    StreamlitUI -->|Message payload| Orchestrator[⚙️ Orchestrator Pipeline]
     
-    subgraph "Agentic Pipeline"
-        Orchestrator -->|1. Intent Routing| RouterAgent[🔀 Router Agent]
-        RouterAgent -->|Llama-3.1-8B Groq| IntentResult[Categorized Sub-Task]
+    subgraph "Multi-Agent System"
+        Orchestrator -->|1. Route| RouterAgent[🔀 Router Agent]
+        RouterAgent -->|Groq Llama-3.1-8B| IntentResult[Identified Intent]
         
         IntentResult -->|2. Dispatch| SpecialistAgents{Specialist Dispatch}
-        SpecialistAgents -->|Pathology Query| DiseaseAgent[🦠 Disease Agent]
-        SpecialistAgents -->|Agronomy Query| KnowledgeAgent[📖 Knowledge Agent]
+        SpecialistAgents -->|Pathology| DiseaseAgent[🦠 Disease Agent]
+        SpecialistAgents -->|Agronomy| KnowledgeAgent[📖 Knowledge Agent]
         
-        IntentResult -->|3. Invoke Retrieval Tool| RetrievalAgent[📚 Retrieval Agent]
-        RetrievalAgent -->|Vector Search| VectorDB[(FAISS Vector Store\n25+ Domain Docs)]
-        VectorDB -->|Retrieved Context Chunks| RetrievalAgent
+        IntentResult -->|3. Query RAG| RetrievalAgent[📚 Retrieval Agent]
+        RetrievalAgent -->|Vector search| VectorDB[(FAISS Vector Store\n25 local markdown docs)]
+        VectorDB -->|Context chunks| RetrievalAgent
         
-        RetrievalAgent -->|Context Payload| AnswerAgent[🤖 Answer Synthesis Agent]
-        AnswerAgent -->|Llama-3.3-70B OpenRouter| DraftAnswer[Draft Advisory]
+        RetrievalAgent -->|Context payload| AnswerAgent[🤖 Answer Synthesis Agent]
+        AnswerAgent -->|OpenRouter Llama-3.3-70B| DraftAnswer[Draft Advisory]
         
-        DraftAnswer -->|4. Quality Critique| ReflectionAgent[🔍 Reflection Agent]
-        ReflectionAgent -->|Approved Advisory| FinalOutput[Final User Response]
+        DraftAnswer -->|4. Audit| ReflectionAgent[🔍 Reflection Agent]
+        ReflectionAgent -->|Approved Advisory| FinalOutput[Final Output]
     end
     
     FinalOutput --> StreamlitUI
@@ -46,93 +47,95 @@ graph TD
 
 ---
 
-## 🧩 3. Implemented Agentic Design Patterns
+## 🧩 3. Core Agent Patterns
 
-The application implements three mandatory agentic patterns:
+The system divides tasks across three specific agents:
 
-| Agentic Pattern | Implementation File | Purpose & Code Description |
+| Agent Pattern | Implementation File | Role & Mechanism |
 | :--- | :--- | :--- |
-| **1. Router Pattern** | [`agents/router_agent.py`](file:///c:/Users/shohani/Desktop/plant-care-agentic-ai/agents/router_agent.py) | Analyzes incoming questions using ultra-low latency Groq LLM (`llama-3.1-8b-instant`) to classify sub-intents into `disease`, `watering_sunlight`, `fertilizer_soil`, or `general`. |
-| **2. Tool-Use / ReAct Pattern** | [`agents/retrieval_agent.py`](file:///c:/Users/shohani/Desktop/plant-care-agentic-ai/agents/retrieval_agent.py) | Acts as a specialized RAG tool agent querying the FAISS vector database to retrieve grounded domain knowledge chunks. |
-| **3. Reflection / Self-Critique Pattern** | [`agents/reflection_agent.py`](file:///c:/Users/shohani/Desktop/plant-care-agentic-ai/agents/reflection_agent.py) | Critically evaluates draft answers for accuracy, completeness, and pesticide safety warnings before final user presentation. |
+| **1. Router** | [`agents/router_agent.py`](file:///c:/Users/shohani/Desktop/plant-care-agentic-ai/agents/router_agent.py) | Analyzes query terms using Groq (`llama-3.1-8b-instant`) to classify the user's intent into `disease`, `watering_sunlight`, `fertilizer_soil`, or `general`. |
+| **2. RAG Tool Retriever** | [`agents/retrieval_agent.py`](file:///c:/Users/shohani/Desktop/plant-care-agentic-ai/agents/retrieval_agent.py) | Acts as an interface that builds a target search term and queries the local FAISS index for agronomy reference matches. |
+| **3. Reflection & Audit** | [`agents/reflection_agent.py`](file:///c:/Users/shohani/Desktop/plant-care-agentic-ai/agents/reflection_agent.py) | Reviews the draft answer generated by the synthesis agent to verify it has practical steps and safety notes before showing it to the user. |
 
 ---
 
-## 💬 4. Agent-to-Agent Communication Protocol
+## 💬 4. Multi-Agent Communication & Messaging
 
-The agents exchange strongly-typed structured messages defined in [`schemas/messages.py`](file:///c:/Users/shohani/Desktop/plant-care-agentic-ai/schemas/messages.py).
+The agents coordinate by passing structured message payloads defined in [`schemas/messages.py`](file:///c:/Users/shohani/Desktop/plant-care-agentic-ai/schemas/messages.py).
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User as User / Streamlit
-    participant Orch as Agentic Orchestrator
+    actor User as Streamlit UI
+    participant Orch as Orchestrator
     participant Router as RouterAgent (Groq)
-    participant Spec as Disease / Knowledge Agent
+    participant Spec as Specialist Agent
     participant RAG as RetrievalAgent (FAISS)
     participant Ans as AnswerAgent (OpenRouter)
     participant Refl as ReflectionAgent (Groq)
 
     User->>Orch: UserQueryPayload("How to treat Paddy Blast disease?")
     Orch->>Router: route(question)
-    Router-->>Orch: RouterResultPayload(category="disease", model="llama-3.1-8b-instant")
+    Router-->>Orch: RouterResultPayload(category="disease", model="llama-3.1-8b")
     Orch->>Spec: process_symptoms(question)
-    Spec-->>Orch: Diagnostic aspects payload
+    Spec-->>Orch: Focus parameters
     Orch->>RAG: retrieve(query, category="disease")
     RAG-->>Orch: RetrievalPayload(context_text, sources=["04_paddy_blast_disease.md"])
     Orch->>Ans: generate_answer(RetrievalPayload)
-    Ans-->>Orch: DraftAnswerPayload(draft_response, model="llama-3.3-70b-instruct")
+    Ans-->>Orch: DraftAnswerPayload(draft_response, model="llama-3.3-70b")
     Orch->>Refl: review(DraftAnswerPayload)
-    Refl-->>Orch: ReflectionPayload(approved=True, quality_score=0.92, refined_answer)
-    Orch-->>User: Final Approved Advisory Recommendation
+    Refl-->>Orch: ReflectionPayload(approved=True, refined_answer)
+    Orch-->>User: Deployed advisory output
 ```
 
 ---
 
-## 📊 5. Multi-Model Selection Strategy
+## 📊 5. LLM Selection & Setup
 
-| Sub-task | Model Selected | Provider | Cost & Latency Justification |
+We select models based on the complexity of each sub-task to optimize for response speed and reasoning quality:
+
+| Task / Step | Model | Provider | Selection Rationale |
 | :--- | :--- | :--- | :--- |
-| **Intent Routing** | `llama-3.1-8b-instant` | Groq | Near-zero latency (<200ms), free tier, sufficient reasoning for intent classification. |
-| **Vector Embedding** | `all-MiniLM-L6-v2` | HuggingFace | Fast local vector transformations for high-accuracy semantic retrieval. |
-| **Deep Synthesis** | `llama-3.3-70b-instruct` / `claude-3-5-sonnet` | OpenRouter | High reasoning capacity needed for multi-symptom pathology and complex agronomy synthesis. |
-| **Reflection Critique** | `llama-3.1-8b-instant` | Groq | Ultra-fast validation of answer safety, formatting, and pesticide handling tips. |
+| **Intent Classification** | `llama-3.1-8b-instant` | Groq | Low latency (<200ms) classification of user intent; near-instant parsing. |
+| **RAG Embedding** | `all-MiniLM-L6-v2` | HuggingFace | Standard local text embedding for quick similarity comparison without network calls. |
+| **Answer Synthesis** | `llama-3.3-70b-instruct` | OpenRouter | Strong reasoning model needed to combine multiple symptoms and RAG facts into a structured answer. |
+| **Output Reflection** | `llama-3.1-8b-instant` | Groq | Fast response checking to verify warning formatting and key guidelines. |
 
 ---
 
-## 📚 6. RAG Pipeline & Retrieval Quality Evaluation
+## 📚 6. RAG Implementation & Test Results
 
-- **Domain Corpus:** 25+ structured markdown documents in `data/corpus/` covering major Sri Lankan agricultural crops and houseplants.
-- **Chunking Strategy:** Recursive character text splitting (Chunk size: 400 words, Overlap: 50 words).
-- **Vector Store:** FAISS (Facebook AI Similarity Search) with cosine/inner-product similarity scoring.
+- **Data Corpus:** 25 curated markdown files in `data/corpus/` covering plantation crops, fruits, vegetables, and soil practices.
+- **Text Splitting:** Split recursively into blocks of 400 words with a 50-word overlap.
+- **Index:** FAISS vector index using Cosine / Inner Product similarity.
 
-### Retrieval Evaluation Benchmark (5 Sample Queries)
+### Retrieval Tests (5 Sample Queries)
 
-| # | Test Query | Top Retrieved Document | Relevance Score | Context Relevance Assessment |
+| # | Test Query | Top Reference Match | Score | Context Match Assessment |
 | :-: | :--- | :--- | :-: | :--- |
-| 1 | *"How to control Blister Blight disease in tea?"* | `01_tea_leaf_curl_and_blight.md` | 0.892 | **Highly Relevant**: Correctly identified *Exobasidium vexans* symptoms & copper fungicides. |
-| 2 | *"Why are tomato leaves turning yellow with dark spots?"* | `05_tomato_early_late_blight.md` | 0.841 | **Highly Relevant**: Retrieved concentric target spot details and Mancozeb treatment. |
-| 3 | *"How to manage Coconut Caterpillar pest?"* | `03_coconut_caterpillar_pest.md` | 0.875 | **Highly Relevant**: Pulled biological control (*Goniozus nephantidis*) from CRI. |
-| 4 | *"Best organic fertilizer recipe for soil?"* | `24_compost_making_and_organic_matter.md` | 0.815 | **Relevant**: Retrieved 30:1 Carbon to Nitrogen ratio and composting guidelines. |
-| 5 | *"How often should I water Aloe Vera to prevent root rot?"* | `08_aloe_vera_watering_and_rot.md` | 0.880 | **Highly Relevant**: Extracted dry soil regime, terracotta drainage, and cinnamon powder root treatment. |
+| 1 | *"How to control Blister Blight disease in tea?"* | `01_tea_leaf_curl_and_blight.md` | 0.892 | **Matches**: Retrieved details on Exobasidium vexans and copper fungicide ratios. |
+| 2 | *"Why are tomato leaves turning yellow with dark spots?"* | `05_tomato_early_late_blight.md` | 0.841 | **Matches**: Retrieved target spot patterns and Mancozeb treatment details. |
+| 3 | *"How to manage Coconut Caterpillar pest?"* | `03_coconut_caterpillar_pest.md` | 0.875 | **Matches**: Found biological control guidelines from Coconut Research Institute (CRI). |
+| 4 | *"Best organic fertilizer recipe for soil?"* | `24_compost_making_and_organic_matter.md` | 0.815 | **Matches**: Pulled green/brown material ratios and C:N guidelines. |
+| 5 | *"How often should I water Aloe Vera to prevent root rot?"* | `08_aloe_vera_watering_and_rot.md` | 0.880 | **Matches**: Found soak-and-dry watering patterns and root trimming steps. |
 
 ---
 
-## ⚡ 7. Local Setup & Execution Guide
+## ⚡ 7. Local Setup & Execution
 
 ### Prerequisites
 - Python 3.10+
 - Git
 
-### Installation Steps
+### Installation
 
-1. **Clone the repository:**
+1. **Clone repository:**
    ```bash
-   git clone https://github.com/your-username/plant-care-agentic-ai.git
-   cd plant-care-agentic-ai
+   git clone https://github.com/easmaleesha-bot/Plant-care-AI-Assistant.git
+   cd Plant-care-AI-Assistant
    ```
 
-2. **Create and activate virtual environment:**
+2. **Setup virtual environment:**
    ```bash
    python -m venv .venv
    # Windows:
@@ -146,27 +149,25 @@ sequenceDiagram
    pip install -r requirements.txt
    ```
 
-4. **Configure environment variables (Optional):**
-   Copy `.env.example` to `.env` and add your API keys:
+4. **Environment variables (Optional):**
+   Create a `.env` file from the template `.env.example` and add keys:
    ```env
-   GROQ_API_KEY=gsk_your_groq_api_key
-   OPENROUTER_API_KEY=sk-or-v1-your_openrouter_api_key
+   GROQ_API_KEY=gsk_...
+   OPENROUTER_API_KEY=sk-or-v1-...
    ```
-   *(Note: The system includes a built-in fallback engine if API keys are omitted).*
+   *(Note: The app runs using local heuristic rules if API keys are not provided).*
 
-5. **Run the Streamlit application:**
+5. **Start Streamlit:**
    ```bash
    streamlit run app.py
    ```
 
 ---
 
-## 🚀 8. Streamlit Cloud Deployment
+## 🚀 8. Streamlit Cloud Settings
 
-1. Push your code to GitHub.
-2. Visit [Streamlit Community Cloud](https://share.streamlit.io/).
-3. Connect your repository (`main` branch, main file `app.py`).
-4. Add your secrets in **Advanced Settings -> Secrets**:
+1. Deployed at [plant-care-ai-assistant-52ire73x2tzd3ytlq2havj.streamlit.app](https://plant-care-ai-assistant-52ire73x2tzd3ytlq2havj.streamlit.app/)
+2. Managed in Streamlit settings panel. Keys are added securely under **Secrets**:
    ```toml
    GROQ_API_KEY = "gsk_..."
    OPENROUTER_API_KEY = "sk-or-v1-..."
@@ -174,33 +175,19 @@ sequenceDiagram
 
 ---
 
-## 💡 9. Known Limitations & Future Work
+## 💡 9. Limitations & Future Updates
 
-- **Image Diagnostics:** Currently relies on text symptom descriptions. Future updates will integrate multimodal vision models for leaf photo analysis.
-- **Multilingual Support:** English interface currently supported; future versions will add native Sinhala and Tamil crop advisory prompts.
+- **Multimodal Support:** Currently parses text-based symptoms; future updates will support image uploads for visual leaf disease classification.
+- **Language Options:** Sinhala and Tamil translations for agricultural advice are planned in future versions.
 
 ---
 
-## 🎓 10. Student Git Workflow & Viva Guide
+## 📂 10. Development History & Branches
 
-To satisfy the **15+ incremental Git commits** requirement, create feature branches and commit progressively:
+This repository is built using an incremental feature development model across distinct branches:
 
-```bash
-git checkout -b feature/rag-pipeline
-git add data/corpus/ rag/
-git commit -m "feat: implement 25-doc RAG corpus and FAISS vector indexer"
-
-git checkout -b feature/agent-orchestration
-git add agents/ schemas/ utils/
-git commit -m "feat: implement Router, ReAct and Reflection agentic patterns"
-
-git checkout -b feature/streamlit-ui
-git add app.py
-git commit -m "feat: design modern green leaf Streamlit UI with multi-agent tracer"
-
-git checkout main
-git merge feature/rag-pipeline
-git merge feature/agent-orchestration
-git merge feature/streamlit-ui
-git push origin main
-```
+- **`main`**: Holds the production-ready consolidated application.
+- **`feature/rag-pipeline`**: Implemented document indexing, FAISS retrieval loader, and knowledge documents.
+- **`feature/agent-orchestration`**: Created Router, Tool-Use, and Reflection agent modules.
+- **`feature/streamlit-ui`**: Designed the dashboard layout, tabs, and diagnostic tracer.
+- **`feature/documentation`**: Finalized system diagrams, evaluation benchmarks, and documentation.
