@@ -109,7 +109,19 @@ class LLMClientWrapper:
         if "context" in prompt_lower or "source" in prompt_lower:
             lines = prompt.split("\n")
             context_lines = [l for l in lines if "---" not in l and "System:" not in l and "User:" not in l]
-            context_chunk = "\n".join(context_lines[:15])
+            raw_chunk = "\n".join(context_lines[:15])
+            
+            # Convert raw `#` and `##` headings to bold text to avoid massive font sizes
+            clean_lines = []
+            for line in raw_chunk.split("\n"):
+                line_strip = line.strip()
+                if line_strip.startswith("#"):
+                    header_text = line_strip.lstrip("#").strip()
+                    clean_lines.append(f"**{header_text}**")
+                else:
+                    clean_lines.append(line)
+            context_chunk = "\n".join(clean_lines)
+
 
         if "disease" in prompt_lower or "yellow" in prompt_lower or "spot" in prompt_lower or "rot" in prompt_lower:
             return f"### 🦠 Plant Pathology & Diagnostic Assessment\n\nBased on agronomic knowledge base guidelines:\n\n{context_chunk if context_chunk else 'The symptoms described indicate potential fungal or bacterial infection or environmental root distress.'}\n\n**Recommended Care Actions:**\n1. Inspect under-side of leaves for fungal spores or vector insects (thrips/whiteflies).\n2. Ensure proper soil drainage and avoid overhead sprinkler watering.\n3. Apply targeted organic treatment (e.g. Neem oil spray 5mL/L) or copper-based fungicide if leaf spots persist."

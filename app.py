@@ -69,12 +69,33 @@ div.stButton > button {
     transition: all 0.2s ease-in-out;
 }
 
-div.stButton > button:hover {
-    background: #15803d;
-    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+/* Style headers and text in markdown output to be smaller and highly readable */
+div[data-testid="stMarkdownContainer"] h1 {
+    font-size: 1.6rem !important;
+    color: #14532d !important;
+    margin-top: 1rem !important;
+    margin-bottom: 0.5rem !important;
+}
+div[data-testid="stMarkdownContainer"] h2 {
+    font-size: 1.3rem !important;
+    color: #166534 !important;
+    margin-top: 0.8rem !important;
+    margin-bottom: 0.4rem !important;
+}
+div[data-testid="stMarkdownContainer"] h3 {
+    font-size: 1.15rem !important;
+    color: #1e3a1e !important;
+    margin-top: 0.6rem !important;
+    margin-bottom: 0.3rem !important;
+}
+div[data-testid="stMarkdownContainer"] p, div[data-testid="stMarkdownContainer"] li {
+    font-size: 0.95rem !important;
+    line-height: 1.5 !important;
+    color: #1f2937 !important;
 }
 </style>
 """, unsafe_allow_html=True)
+
 
 # Initialize Session State
 if "groq_key" not in st.session_state:
