@@ -2,9 +2,10 @@
 
 **Course Module:** IT41043 — Intelligent Systems (Agentic AI)  
 **Institution:** Horizon Campus, Faculty of Information Technology  
-**Project Option:** Option A — Real-World Problem (Sri Lankan Agriculture & Plant Care Advisory)
+**Live Deployed Web App:** [plant-care-ai-assistant-52ire73x2tzd3ytlq2havj.streamlit.app](https://plant-care-ai-assistant-52ire73x2tzd3ytlq2havj.streamlit.app/)
 
 ---
+
 
 ## 📌 1. Executive Overview
 
