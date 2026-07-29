@@ -1,4 +1,4 @@
-# 🌿 PlantCare: Crop Advisory & Plant Disease Diagnostic System
+# PlantCare: Crop Advisory & Plant Disease Diagnostic System
 
 **Course Module:** IT41043 — Intelligent Systems (Agentic AI)  
 **Institution:** Horizon Campus, Faculty of Information Technology  
@@ -6,7 +6,7 @@
 
 ---
 
-## 📌 1. Project Background
+## 1. Project Background
 
 This project is built to address agricultural challenges in Sri Lanka by providing an interactive AI advisory system for farmers, agricultural students, and home gardeners. 
 
@@ -16,29 +16,29 @@ The application is structured around **three agent patterns** (routing, RAG tool
 
 ---
 
-## 🏗️ 2. System Architecture
+## 2. System Architecture
 
 ```mermaid
 graph TD
-    User([👤 User Query]) -->|Query text| StreamlitUI[🌿 Streamlit UI App]
-    StreamlitUI -->|Message payload| Orchestrator[⚙️ Orchestrator Pipeline]
+    User([ User Query]) -->|Query text| StreamlitUI[ Streamlit UI App]
+    StreamlitUI -->|Message payload| Orchestrator[ Orchestrator Pipeline]
     
     subgraph "Multi-Agent System"
-        Orchestrator -->|1. Route| RouterAgent[🔀 Router Agent]
+        Orchestrator -->|1. Route| RouterAgent[ Router Agent]
         RouterAgent -->|Groq Llama-3.1-8B| IntentResult[Identified Intent]
         
         IntentResult -->|2. Dispatch| SpecialistAgents{Specialist Dispatch}
-        SpecialistAgents -->|Pathology| DiseaseAgent[🦠 Disease Agent]
-        SpecialistAgents -->|Agronomy| KnowledgeAgent[📖 Knowledge Agent]
+        SpecialistAgents -->|Pathology| DiseaseAgent[ Disease Agent]
+        SpecialistAgents -->|Agronomy| KnowledgeAgent[ Knowledge Agent]
         
-        IntentResult -->|3. Query RAG| RetrievalAgent[📚 Retrieval Agent]
+        IntentResult -->|3. Query RAG| RetrievalAgent[ Retrieval Agent]
         RetrievalAgent -->|Vector search| VectorDB[(FAISS Vector Store\n25 local markdown docs)]
         VectorDB -->|Context chunks| RetrievalAgent
         
-        RetrievalAgent -->|Context payload| AnswerAgent[🤖 Answer Synthesis Agent]
+        RetrievalAgent -->|Context payload| AnswerAgent[ Answer Synthesis Agent]
         AnswerAgent -->|OpenRouter Llama-3.3-70B| DraftAnswer[Draft Advisory]
         
-        DraftAnswer -->|4. Audit| ReflectionAgent[🔍 Reflection Agent]
+        DraftAnswer -->|4. Audit| ReflectionAgent[ Reflection Agent]
         ReflectionAgent -->|Approved Advisory| FinalOutput[Final Output]
     end
     
@@ -47,7 +47,7 @@ graph TD
 
 ---
 
-## 🧩 3. Core Agent Patterns
+## 3. Core Agent Patterns
 
 The system divides tasks across three specific agents:
 
@@ -59,7 +59,7 @@ The system divides tasks across three specific agents:
 
 ---
 
-## 💬 4. Multi-Agent Communication & Messaging
+## 4. Multi-Agent Communication & Messaging
 
 The agents coordinate by passing structured message payloads defined in [`schemas/messages.py`](file:///c:/Users/shohani/Desktop/plant-care-agentic-ai/schemas/messages.py).
 
@@ -90,7 +90,7 @@ sequenceDiagram
 
 ---
 
-## 📊 5. LLM Selection & Setup
+## 5. LLM Selection & Setup
 
 We select models based on the complexity of each sub-task to optimize for response speed and reasoning quality:
 
@@ -103,7 +103,7 @@ We select models based on the complexity of each sub-task to optimize for respon
 
 ---
 
-## 📚 6. RAG Implementation & Test Results
+## 6. RAG Implementation & Test Results
 
 - **Data Corpus:** 25 curated markdown files in `data/corpus/` covering plantation crops, fruits, vegetables, and soil practices.
 - **Text Splitting:** Split recursively into blocks of 400 words with a 50-word overlap.
@@ -121,7 +121,7 @@ We select models based on the complexity of each sub-task to optimize for respon
 
 ---
 
-## ⚡ 7. Local Setup & Execution
+## 7. Local Setup & Execution
 
 ### Prerequisites
 - Python 3.10+
@@ -164,7 +164,7 @@ We select models based on the complexity of each sub-task to optimize for respon
 
 ---
 
-## 🚀 8. Streamlit Cloud Settings
+## 8. Streamlit Cloud Settings
 
 1. Deployed at [plant-care-ai-assistant-52ire73x2tzd3ytlq2havj.streamlit.app](https://plant-care-ai-assistant-52ire73x2tzd3ytlq2havj.streamlit.app/)
 2. Managed in Streamlit settings panel. Keys are added securely under **Secrets**:
@@ -175,14 +175,14 @@ We select models based on the complexity of each sub-task to optimize for respon
 
 ---
 
-## 💡 9. Limitations & Future Updates
+## 9. Limitations & Future Updates
 
 - **Multimodal Support:** Currently parses text-based symptoms; future updates will support image uploads for visual leaf disease classification.
 - **Language Options:** Sinhala and Tamil translations for agricultural advice are planned in future versions.
 
 ---
 
-## 📂 10. Development History & Branches
+## 10. Development History & Branches
 
 This repository is built using an incremental feature development model across distinct branches:
 
